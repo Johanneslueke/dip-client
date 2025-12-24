@@ -139,8 +139,13 @@ export default defineEventHandler(async (event) => {
   // Then get the paginated data
   let sql = `
     SELECT 
-      id, titel, vorgangstyp, wahlperiode, datum
-    FROM vorgang
+      v.id, 
+      v.titel, 
+      v.vorgangstyp, 
+      v.wahlperiode, 
+      v.datum,
+      (SELECT COUNT(*) FROM drucksache_vorgangsbezug dv WHERE dv.vorgang_id = v.id) as drucksachen_count
+    FROM vorgang v
     WHERE 1=1
   `;
 
