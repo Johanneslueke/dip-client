@@ -1,0 +1,11 @@
+<div class="type-card" [class.highlight]="highlight" (click)="onClick()">
+  <div class="type-header">
+    <div class="type-rank">#{{ rank }}</div>
+    <div class="type-percent">{{ type.percentage }}%</div>
+  </div>
+  <h3 class="type-name">{{ type.typ }}</h3>
+  <div class="type-count">{{ type.count | number }} Vorgänge</div>
+  <div class="progress-bar">
+    <div class="progress-fill" [style.width.%]="type.percentage"></div>
+  </div>
+</div>

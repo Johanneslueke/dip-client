@@ -32,6 +32,20 @@
     </div>
   </section>
 
+    <section class="insights-section">
+    <h2>Top 10 Vorgangstypen</h2>
+    <div class="types-grid">
+      @for (type of stats.topTypes; track type.typ; let idx = $index) {
+      <app-type-card
+        [type]="type"
+        [rank]="idx + 1"
+        [highlight]="idx < 3"
+        (cardClick)="openModal($event)"
+      ></app-type-card>
+      }
+    </div>
+  </section>
+
   <section class="chart-section">
     <h2>Vorgangstypen Verteilung</h2>
     <p class="section-description">
@@ -83,28 +97,7 @@
     </div>
   </section>
 
-  <section class="insights-section">
-    <h2>Top 10 Vorgangstypen</h2>
-    <div class="types-grid">
-      @for (type of stats.topTypes; track type.typ; let idx = $index) {
-      <div
-        class="type-card"
-        [class.highlight]="idx < 3"
-        (click)="openModal(type.typ)"
-      >
-        <div class="type-header">
-          <div class="type-rank">#{{ idx + 1 }}</div>
-          <div class="type-percent">{{ type.percentage }}%</div>
-        </div>
-        <h3 class="type-name">{{ type.typ }}</h3>
-        <div class="type-count">{{ type.count | number }} Vorgänge</div>
-        <div class="progress-bar">
-          <div class="progress-fill" [style.width.%]="type.percentage"></div>
-        </div>
-      </div>
-      }
-    </div>
-  </section>
+
 
   <section class="analysis-section">
     <h2>Alle Vorgangstypen</h2>
@@ -161,7 +154,28 @@
     [vorgaengeList]="vorgaengeList"
     [loading]="loadingVorgaenge"
     [totalVorgaenge]="totalVorgaenge"
+    [availableWahlperioden]="availableWahlperioden"
+    [filterWahlperiode]="filterWahlperiode"
+    [availableInitiatives]="availableInitiatives"
+    [filterInitiative]="filterInitiative"
+    [availableSachgebiete]="availableSachgebiete"
+    [filterSachgebiet]="filterSachgebiet"
+    [availableBeratungsstaende]="availableBeratungsstaende"
+    [filterBeratungsstand]="filterBeratungsstand"
+    [dateRange]="dateRange"
+    [filterDateFrom]="filterDateFrom"
+    [filterDateTo]="filterDateTo"
+    [filterHasDrucksachen]="filterHasDrucksachen"
+    [filterSort]="filterSort"
     (close)="closeModal()"
     (loadMore)="loadMoreVorgaenge()"
+    (wahlperiodeFilterChange)="applyWahlperiodeFilter($event)"
+    (initiativeFilterChange)="applyInitiativeFilter($event)"
+    (sachgebietFilterChange)="applySachgebietFilter($event)"
+    (beratungsstandFilterChange)="applyBeratungsstandFilter($event)"
+    (dateFilterChange)="applyDateFilter($event.dateFrom, $event.dateTo)"
+    (drucksachenFilterChange)="applyDrucksachenFilter($event)"
+    (sortFilterChange)="applySortFilter($event)"
+    (resetFilters)="resetFilters()"
   ></app-vorgaenge-modal>
 </div>

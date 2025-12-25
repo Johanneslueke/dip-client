@@ -117,27 +117,99 @@ export default defineEventHandler(async (event) => {
   }
 
   // Otherwise return paginated list
-  const { wahlperiode, typ, limit = 200, offset = 0 } = query;
+  const {
+    wahlperiode,
+    typ,
+    initiative,
+    sachgebiet,
+    beratungsstand,
+    dateFrom,
+    dateTo,
+    hasDrucksachen,
+    sort = 'datum_desc',
+    limit = 200,
+    offset = 0
+  } = query;
 
-  // First get the total count
-  let countSql = `SELECT COUNT(*) as total FROM vorgang WHERE 1=1`;
+  // Build WHERE clause
+  let whereConditions = ['1=1'];
   const countParams: any[] = [];
+  const params: any[] = [];
 
   if (wahlperiode) {
-    countSql += ` AND wahlperiode = ?`;
+    whereConditions.push('v.wahlperiode = ?');
     countParams.push(wahlperiode);
+    params.push(wahlperiode);
   }
 
   if (typ) {
-    countSql += ` AND vorgangstyp = ?`;
+    whereConditions.push('v.vorgangstyp = ?');
     countParams.push(typ);
+    params.push(typ);
   }
 
+  if (initiative) {
+    whereConditions.push('v.id IN (SELECT vorgang_id FROM vorgang_initiative WHERE initiative = ?)');
+    countParams.push(initiative);
+    params.push(initiative);
+  }
+
+  if (sachgebiet) {
+    whereConditions.push('v.id IN (SELECT vorgang_id FROM vorgang_sachgebiet WHERE sachgebiet = ?)');
+    countParams.push(sachgebiet);
+    params.push(sachgebiet);
+  }
+
+  if (beratungsstand) {
+    whereConditions.push('v.beratungsstand = ?');
+    countParams.push(beratungsstand);
+    params.push(beratungsstand);
+  }
+
+  if (dateFrom) {
+    whereConditions.push('v.datum >= ?');
+    countParams.push(dateFrom);
+    params.push(dateFrom);
+  }
+
+  if (dateTo) {
+    whereConditions.push('v.datum <= ?');
+    countParams.push(dateTo);
+    params.push(dateTo);
+  }
+
+  if (hasDrucksachen === 'true') {
+    whereConditions.push('(SELECT COUNT(*) FROM drucksache_vorgangsbezug dv WHERE dv.vorgang_id = v.id) > 0');
+  } else if (hasDrucksachen === 'false') {
+    whereConditions.push('(SELECT COUNT(*) FROM drucksache_vorgangsbezug dv WHERE dv.vorgang_id = v.id) = 0');
+  }
+
+  const whereClause = whereConditions.join(' AND ');
+
+  // First get the total count
+  const countSql = `SELECT COUNT(*) as total FROM vorgang v WHERE ${whereClause}`;
   const totalResult = db.prepare(countSql).get(...countParams) as { total: number };
   const total = totalResult.total;
 
+  // Determine sort order
+  let orderBy = 'v.datum DESC';
+  switch (sort) {
+    case 'datum_asc':
+      orderBy = 'v.datum ASC';
+      break;
+    case 'datum_desc':
+      orderBy = 'v.datum DESC';
+      break;
+    case 'updated_desc':
+      orderBy = 'v.aktualisiert DESC';
+      break;
+    case 'updated_asc':
+      orderBy = 'v.aktualisiert ASC';
+      break;
+  }
+
   // Then get the paginated data
-  let sql = `
+  const sql = `
     SELECT 
       v.id, 
       v.titel, 
@@ -146,22 +218,11 @@ export default defineEventHandler(async (event) => {
       v.datum,
       (SELECT COUNT(*) FROM drucksache_vorgangsbezug dv WHERE dv.vorgang_id = v.id) as drucksachen_count
     FROM vorgang v
-    WHERE 1=1
+    WHERE ${whereClause}
+    ORDER BY ${orderBy}
+    LIMIT ? OFFSET ?
   `;
 
-  const params: any[] = [];
-
-  if (wahlperiode) {
-    sql += ` AND wahlperiode = ?`;
-    params.push(wahlperiode);
-  }
-
-  if (typ) {
-    sql += ` AND vorgangstyp = ?`;
-    params.push(typ);
-  }
-
-  sql += ` ORDER BY datum DESC LIMIT ? OFFSET ?`;
   params.push(limit, offset);
 
   const stmt = db.prepare(sql);

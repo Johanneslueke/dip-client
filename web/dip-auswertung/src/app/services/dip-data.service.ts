@@ -69,16 +69,40 @@ export class DipDataService {
   }
 
   getVorgaenge(params: {
-    wahlperiode?: number;
     typ?: string;
+    wahlperiode?: number;
+    initiative?: string;
+    sachgebiet?: string;
+    beratungsstand?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    hasDrucksachen?: string;
+    sort?: string;
     limit?: number;
     offset?: number;
-  }): Observable<any> {
-    return this.http.get('/api/v1/vorgaenge', { params });
+  }): Observable<{ data: any[]; total: number; limit: number; offset: number }> {
+    return this.http.get<{ data: any[]; total: number; limit: number; offset: number }>('/api/v1/vorgaenge', { params: params as any });
   }
 
   getVorgangDetail(id: string): Observable<any> {
     return this.http.get(`/api/v1/vorgaenge/${id}`);
+  }
+
+  getVorgaengeWahlperioden(typ: string): Observable<{ wahlperioden: number[] }> {
+    return this.http.get<{ wahlperioden: number[] }>(`/api/v1/vorgaenge/wahlperioden`, {
+      params: { typ }
+    });
+  }
+
+  getVorgaengeFilters(typ: string): Observable<{
+    initiatives: string[];
+    sachgebiete: string[];
+    beratungsstaende: string[];
+    dateRange: { minDatum: string; maxDatum: string };
+  }> {
+    return this.http.get<any>(`/api/v1/vorgaenge/filters`, {
+      params: { typ }
+    });
   }
 
   // Für Treemap Data

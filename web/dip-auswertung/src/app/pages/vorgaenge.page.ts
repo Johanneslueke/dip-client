@@ -1,7 +1,10 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TreemapChartComponent } from '../components/charts/treemap-chart.component';
-import { VorgaengeModalComponent } from '../components/vorgaenge-modal.component';
+import { VorgaengeModalComponent } from '../components/modals/vorgaenge-modal.component';
+import { TypeCardComponent } from '../components/type-card.component';
+import { DipDataService } from '../services/dip-data.service';
+import { Subject, takeUntil } from 'rxjs';
 
 interface VorgaengeStats {
   overview: {
@@ -35,12 +38,14 @@ interface VorgaengeStats {
 @Component({
   selector: 'app-vorgaenge-page',
   standalone: true,
-  imports: [CommonModule, TreemapChartComponent, VorgaengeModalComponent],
+  imports: [CommonModule, TreemapChartComponent, VorgaengeModalComponent, TypeCardComponent],
   styleUrl: './vorgaenge.page.css',
   templateUrl: './vorgaenge.page.html',
 })
-export default class VorgaengePageComponent implements OnInit {
+export default class VorgaengePageComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
+  private dipDataService = inject(DipDataService);
+  private destroy$ = new Subject<void>();
 
   stats: VorgaengeStats | null = null;
   treemapData: any[] = [];
@@ -55,8 +60,40 @@ export default class VorgaengePageComponent implements OnInit {
   currentOffset = 0;
   readonly limit = 20;
 
+  // Filter state
+  private filters = {
+    wahlperiode: null as number | null,
+    initiative: null as string | null,
+    sachgebiet: null as string | null,
+    beratungsstand: null as string | null,
+    dateFrom: null as string | null,
+    dateTo: null as string | null,
+    hasDrucksachen: null as string | null,
+    sort: 'datum_desc'
+  };
+
+  get filterWahlperiode() { return this.filters.wahlperiode; }
+  get filterInitiative() { return this.filters.initiative; }
+  get filterSachgebiet() { return this.filters.sachgebiet; }
+  get filterBeratungsstand() { return this.filters.beratungsstand; }
+  get filterDateFrom() { return this.filters.dateFrom; }
+  get filterDateTo() { return this.filters.dateTo; }
+  get filterHasDrucksachen() { return this.filters.hasDrucksachen; }
+  get filterSort() { return this.filters.sort; }
+
+  availableWahlperioden: number[] = [];
+  availableInitiatives: string[] = [];
+  availableSachgebiete: string[] = [];
+  availableBeratungsstaende: string[] = [];
+  dateRange: { minDatum: string; maxDatum: string } | null = null;
+
   ngOnInit() {
     this.loadData();
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private async loadData() {
@@ -114,14 +151,17 @@ export default class VorgaengePageComponent implements OnInit {
     };
   }
 
-  async openModal(typ: string) {
+  openModal(typ: string) {
     this.selectedTyp = typ;
     this.showModal = true;
     this.vorgaengeList = [];
     this.currentOffset = 0;
+    this.resetAllFilters();
     this.loadingVorgaenge = true;
 
-    await this.fetchVorgaenge(typ);
+    this.loadAvailableWahlperioden(typ);
+    this.loadFilterOptions(typ);
+    this.fetchVorgaenge(typ);
     this.cdr.markForCheck();
   }
 
@@ -131,42 +171,151 @@ export default class VorgaengePageComponent implements OnInit {
     this.vorgaengeList = [];
     this.currentOffset = 0;
     this.totalVorgaenge = 0;
+    this.resetAllFilters();
+    this.availableWahlperioden = [];
+    this.availableInitiatives = [];
+    this.availableSachgebiete = [];
+    this.availableBeratungsstaende = [];
+    this.dateRange = null;
   }
 
-  async loadMoreVorgaenge() {
+  loadMoreVorgaenge() {
     if (this.selectedTyp) {
       this.currentOffset += this.limit;
-      await this.fetchVorgaenge(this.selectedTyp);
+      this.fetchVorgaenge(this.selectedTyp);
     }
   }
 
-  private async fetchVorgaenge(typ: string) {
-    try {
-      this.loadingVorgaenge = true;
+  private fetchVorgaenge(typ: string) {
+    this.loadingVorgaenge = true;
 
-      const response = await fetch(
-        `/api/v1/vorgaenge?typ=${encodeURIComponent(typ)}&limit=${this.limit}&offset=${this.currentOffset}`
-      );
+    const params = this.buildQueryParams(typ);
 
-      if (!response.ok) {
-        throw new Error('Failed to load vorgänge');
-      }
+    this.dipDataService.getVorgaenge(params)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (data) => {
+          this.vorgaengeList = this.currentOffset === 0
+            ? data.data
+            : [...this.vorgaengeList, ...data.data];
+          this.totalVorgaenge = data.total;
+          this.loadingVorgaenge = false;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Error loading vorgänge:', err);
+          this.loadingVorgaenge = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
 
-      const data = await response.json();
+  private buildQueryParams(typ: string) {
+    return {
+      typ,
+      limit: this.limit,
+      offset: this.currentOffset,
+      sort: this.filters.sort,
+      ...(this.filters.wahlperiode !== null && { wahlperiode: this.filters.wahlperiode }),
+      ...(this.filters.initiative && { initiative: this.filters.initiative }),
+      ...(this.filters.sachgebiet && { sachgebiet: this.filters.sachgebiet }),
+      ...(this.filters.beratungsstand && { beratungsstand: this.filters.beratungsstand }),
+      ...(this.filters.dateFrom && { dateFrom: this.filters.dateFrom }),
+      ...(this.filters.dateTo && { dateTo: this.filters.dateTo }),
+      ...(this.filters.hasDrucksachen !== null && { hasDrucksachen: this.filters.hasDrucksachen }),
+    };
+  }
 
-      if (this.currentOffset === 0) {
-        this.vorgaengeList = data.data;
-      } else {
-        this.vorgaengeList = [...this.vorgaengeList, ...data.data];
-      }
+  private loadAvailableWahlperioden(typ: string) {
+    this.dipDataService.getVorgaengeWahlperioden(typ)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (data) => {
+          this.availableWahlperioden = data.wahlperioden || [];
+        },
+        error: (err) => {
+          console.error('Error loading wahlperioden:', err);
+          this.availableWahlperioden = [];
+        }
+      });
+  }
 
-      this.totalVorgaenge = data.total;
-      this.loadingVorgaenge = false;
-      this.cdr.markForCheck();
-    } catch (err) {
-      console.error('Error loading vorgänge:', err);
-      this.loadingVorgaenge = false;
-      this.cdr.markForCheck();
-    }
+  private loadFilterOptions(typ: string) {
+    this.dipDataService.getVorgaengeFilters(typ)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (data) => {
+          this.availableInitiatives = data.initiatives || [];
+          this.availableSachgebiete = data.sachgebiete || [];
+          this.availableBeratungsstaende = data.beratungsstaende || [];
+          this.dateRange = data.dateRange || null;
+        },
+        error: (err) => {
+          console.error('Error loading filter options:', err);
+        }
+      });
+  }
+
+  private applyFilter(updates: Partial<typeof this.filters>) {
+    if (!this.selectedTyp) return;
+
+    Object.assign(this.filters, updates);
+    this.currentOffset = 0;
+    this.vorgaengeList = [];
+    this.fetchVorgaenge(this.selectedTyp);
+  }
+
+  applyWahlperiodeFilter(wahlperiode: number | null) {
+    this.applyFilter({ wahlperiode });
+  }
+
+  applyInitiativeFilter(initiative: string | null) {
+    this.applyFilter({ initiative });
+  }
+
+  applySachgebietFilter(sachgebiet: string | null) {
+    this.applyFilter({ sachgebiet });
+  }
+
+  applyBeratungsstandFilter(beratungsstand: string | null) {
+    this.applyFilter({ beratungsstand });
+  }
+
+  applyDateFilter(dateFrom: string | null, dateTo: string | null) {
+    this.applyFilter({ dateFrom, dateTo });
+  }
+
+  applyDrucksachenFilter(hasDrucksachen: string | null) {
+    this.applyFilter({ hasDrucksachen });
+  }
+
+  applySortFilter(sort: string) {
+    this.applyFilter({ sort });
+  }
+
+  private resetAllFilters() {
+    Object.assign(this.filters, {
+      wahlperiode: null,
+      initiative: null,
+      sachgebiet: null,
+      beratungsstand: null,
+      dateFrom: null,
+      dateTo: null,
+      hasDrucksachen: null,
+      sort: 'datum_desc'
+    });
+  }
+
+  resetFilters() {
+    this.applyFilter({
+      wahlperiode: null,
+      initiative: null,
+      sachgebiet: null,
+      beratungsstand: null,
+      dateFrom: null,
+      dateTo: null,
+      hasDrucksachen: null,
+      sort: 'datum_desc'
+    });
   }
 }

@@ -43,10 +43,10 @@ export default defineEventHandler(async (event) => {
   const initiatives = db
     .prepare(
       `
-      SELECT initiative
+      SELECT DISTINCT initiative
       FROM vorgang_initiative
       WHERE vorgang_id = ?
-      ORDER BY id
+      ORDER BY initiative
     `
     )
     .all(id) as Array<{ initiative: string }>;
@@ -55,10 +55,10 @@ export default defineEventHandler(async (event) => {
   const sachgebiete = db
     .prepare(
       `
-      SELECT sachgebiet
+      SELECT DISTINCT sachgebiet
       FROM vorgang_sachgebiet
       WHERE vorgang_id = ?
-      ORDER BY id
+      ORDER BY sachgebiet
     `
     )
     .all(id) as Array<{ sachgebiet: string }>;
