@@ -1,19 +1,12 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { GenericModalComponent } from './generic-modal.component';
+
+import { Vorgang } from '../../models/vorgang.model';
+import { Subject, takeUntil } from 'rxjs';
+import { DipDataService } from 'src/app/services/dip-data.service';
 import { ListFiltersComponent } from '../list-filters.component';
 import { VorgangDetailsComponent, VorgangDetails } from '../vorgang-details.component';
-import { DipDataService } from '../../services/dip-data.service';
-import { Subject, takeUntil } from 'rxjs';
-
-interface Vorgang {
-    id: string;
-    titel: string;
-    vorgangstyp: string;
-    wahlperiode: number;
-    datum: string;
-    drucksachen_count: number;
-}
+import { GenericModalComponent } from './generic-modal.component';
 
 @Component({
     selector: 'app-vorgaenge-modal',

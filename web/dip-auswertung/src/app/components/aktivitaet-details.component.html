@@ -1,0 +1,135 @@
+@if (details) {
+<div class="details-container">
+  <div class="details-header">
+    <h3 class="details-title">{{ details.titel }}</h3>
+    <div class="details-badges">
+      <span
+        class="badge kategorie-badge"
+        [class.control]="details.kategorie === 'Kontrolle'"
+        [class.legislative]="details.kategorie === 'Gesetzgebung'"
+        [class.other]="details.kategorie === 'Sonstige'"
+      >
+        {{ details.kategorie }}
+      </span>
+      <span class="badge wp-badge">WP {{ details.wahlperiode }}</span>
+    </div>
+  </div>
+
+  <div class="details-section">
+    <h4>Allgemeine Informationen</h4>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">ID:</span>
+        <span class="info-value">{{ details.id }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Aktivitätsart:</span>
+        <span class="info-value">{{ details.aktivitaetsart }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Typ:</span>
+        <span class="info-value">{{ details.typ }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Dokumentart:</span>
+        <span class="info-value">{{ details.dokumentart }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Datum:</span>
+        <span class="info-value">{{ details.datum }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Aktualisiert:</span>
+        <span class="info-value">{{ details.aktualisiert }}</span>
+      </div>
+    </div>
+  </div>
+
+  @if (details.abstract) {
+  <div class="details-section">
+    <h4>Zusammenfassung</h4>
+    <p class="abstract-text">{{ details.abstract }}</p>
+  </div>
+  }
+
+  <div class="details-section">
+    <h4>Fundstelle</h4>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">Dokumentnummer:</span>
+        <span class="info-value">{{ details.fundstelle_dokumentnummer }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Datum:</span>
+        <span class="info-value">{{ details.fundstelle_datum }}</span>
+      </div>
+    </div>
+    <div class="fundstelle-links">
+      @if (details.fundstelle_pdf_url) {
+      <a
+        [href]="details.fundstelle_pdf_url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="link-btn pdf-link"
+      >
+        📄 PDF öffnen
+      </a>
+      } @if (details.fundstelle_xml_url) {
+      <a
+        [href]="details.fundstelle_xml_url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="link-btn xml-link"
+      >
+        📋 XML öffnen
+      </a>
+      }
+    </div>
+  </div>
+
+  @if (details.vorgaenge && details.vorgaenge.length > 0) {
+  <div class="details-section">
+    <h4>Zugehörige Vorgänge ({{ details.vorgaenge.length }})</h4>
+    <div class="vorgaenge-list">
+      @for (vorgang of details.vorgaenge; track vorgang.id) {
+      <div class="vorgang-card clickable" (click)="onVorgangClick(vorgang.id)">
+        <div class="vorgang-header">
+          <span class="vorgang-id">{{ vorgang.id }}</span>
+          <span class="vorgang-type">{{ vorgang.vorgangstyp }}</span>
+        </div>
+        <div class="vorgang-title">{{ vorgang.titel }}</div>
+        @if (vorgang.vorgangsposition) {
+        <div class="vorgang-position">
+          Position: {{ vorgang.vorgangsposition }}
+        </div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+  } @if (details.drucksachen && details.drucksachen.length > 0) {
+  <div class="details-section">
+    <h4>Zugehörige Drucksachen ({{ details.drucksachen.length }})</h4>
+    <div class="drucksachen-list">
+      @for (drucksache of details.drucksachen; track drucksache.id) {
+      <div class="drucksache-card">
+        <div class="drucksache-header">
+          <span class="drucksache-nr">{{ drucksache.dokumentnummer }}</span>
+          <span class="drucksache-type">{{ drucksache.drucksachetyp }}</span>
+        </div>
+        <div class="drucksache-title">{{ drucksache.titel }}</div>
+        <div class="drucksache-meta">
+          <span class="drucksache-date">{{ drucksache.datum }}</span>
+          @if (drucksache.vorgang_id) {
+          <span class="drucksache-vorgang"
+            >→ Vorgang {{ drucksache.vorgang_id }}</span
+          >
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+  }
+</div>
+}

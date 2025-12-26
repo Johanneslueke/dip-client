@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, inject } fro
 import { CommonModule } from '@angular/common';
 import { ListFiltersComponent } from '../list-filters.component';
 import { VorgangDetailsComponent, VorgangDetails } from '../vorgang-details.component';
+import { GenericModalComponent } from "./generic-modal.component";
 
 interface Vorgang {
     id: string;
@@ -15,9 +16,9 @@ interface Vorgang {
 @Component({
     selector: 'app-vorgaenge-modal-old',
     standalone: true,
-    imports: [CommonModule, ListFiltersComponent, VorgangDetailsComponent],
-    templateUrl: './vorgaenge-modal.component.html',
-    styleUrl: './vorgaenge-modal.component.css',
+    imports: [CommonModule, ListFiltersComponent, VorgangDetailsComponent, GenericModalComponent],
+    templateUrl: './vorgaenge-modal.component.old.html',
+    styleUrl: './vorgaenge-modal.component.old.css',
 })
 export class VorgaengeModalComponentOld {
     private cdr = inject(ChangeDetectorRef);

@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, shareReplay, map } from 'rxjs';
+import { AktivitaetenStats } from '../models/aktivitaeten-stats.model';
+import { Aktivitaet } from '../models/aktivitaet.model';
 
 export interface OverviewStats {
   totalVorgaenge: number;
@@ -66,6 +68,41 @@ export class DipDataService {
 
   getInsights(): Observable<InsightsResponse> {
     return this.http.get<InsightsResponse>('/api/v1/insights');
+  }
+
+  getAktivitaeten(): Observable<AktivitaetenStats> {
+    return this.http.get<AktivitaetenStats>('/api/v1/aktivitaeten');
+  }
+
+  getAktivitaetenByCategory(params: {
+    kategorie?: string;
+    wahlperiode?: number;
+    aktivitaetsart?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    sort?: string;
+    limit?: number;
+    offset?: number;
+  }): Observable<{ data: Aktivitaet[]; total: number; limit: number; offset: number }> {
+    return this.http.get<{ data: Aktivitaet[]; total: number; limit: number; offset: number }>('/api/v1/aktivitaeten/list', {
+      params: params as any
+    });
+  }
+
+  getAktivitaetenFilters(params: {
+    kategorie?: string;
+  }): Observable<{
+    wahlperioden: number[];
+    aktivitaetsarten: string[];
+    dateRange: { minDatum: string; maxDatum: string };
+  }> {
+    return this.http.get<any>('/api/v1/aktivitaeten/filters', {
+      params: params as any
+    });
+  }
+
+  getAktivitaetDetail(id: string): Observable<any> {
+    return this.http.get(`/api/v1/aktivitaeten/${id}`);
   }
 
   getVorgaenge(params: {

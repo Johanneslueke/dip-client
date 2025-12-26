@@ -21,6 +21,9 @@ export class ListFiltersComponent {
     @Input() availableBeratungsstaende: string[] = [];
     @Input() filterBeratungsstand: string | null = null;
 
+    @Input() availableAktivitaetsarten: string[] = [];
+    @Input() filterAktivitaetsart: string | null = null;
+
     @Input() dateRange: { minDatum: string; maxDatum: string } | null = null;
     @Input() filterDateFrom: string | null = null;
     @Input() filterDateTo: string | null = null;
@@ -32,6 +35,7 @@ export class ListFiltersComponent {
     @Output() initiativeChange = new EventEmitter<string | null>();
     @Output() sachgebietChange = new EventEmitter<string | null>();
     @Output() beratungsstandChange = new EventEmitter<string | null>();
+    @Output() aktivitaetsartChange = new EventEmitter<string | null>();
     @Output() dateChange = new EventEmitter<{ dateFrom: string | null; dateTo: string | null }>();
     @Output() drucksachenChange = new EventEmitter<string | null>();
     @Output() sortChange = new EventEmitter<string>();
@@ -56,6 +60,11 @@ export class ListFiltersComponent {
     onBeratungsstandChange(event: Event) {
         const select = event.target as HTMLSelectElement;
         this.beratungsstandChange.emit(select.value || null);
+    }
+
+    onAktivitaetsartChange(event: Event) {
+        const select = event.target as HTMLSelectElement;
+        this.aktivitaetsartChange.emit(select.value || null);
     }
 
     onDateFromChange(event: Event) {

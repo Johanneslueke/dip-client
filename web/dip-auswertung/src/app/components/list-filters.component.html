@@ -14,6 +14,7 @@
       </select>
     </div>
 
+    @if (availableInitiatives.length > 0) {
     <div class="filter-group">
       <label for="initiative-filter">Initiative:</label>
       <select 
@@ -27,7 +28,9 @@
         }
       </select>
     </div>
+    }
 
+    @if (availableSachgebiete.length > 0) {
     <div class="filter-group">
       <label for="sachgebiet-filter">Sachgebiet:</label>
       <select 
@@ -41,7 +44,9 @@
         }
       </select>
     </div>
+    }
 
+    @if (availableBeratungsstaende.length > 0) {
     <div class="filter-group">
       <label for="beratungsstand-filter">Status:</label>
       <select 
@@ -55,6 +60,23 @@
         }
       </select>
     </div>
+    }
+
+    @if (availableAktivitaetsarten.length > 0) {
+    <div class="filter-group">
+      <label for="aktivitaetsart-filter">Aktivitätsart:</label>
+      <select 
+        id="aktivitaetsart-filter" 
+        [value]="filterAktivitaetsart ?? ''" 
+        (change)="onAktivitaetsartChange($event)"
+        class="filter-select">
+        <option value="">Alle</option>
+        @for (art of availableAktivitaetsarten; track art) {
+          <option [value]="art">{{ art }}</option>
+        }
+      </select>
+    </div>
+    }
   </div>
 
   <div class="filter-row">
@@ -78,6 +100,7 @@
         class="filter-input">
     </div>
 
+    @if (filterHasDrucksachen !== undefined) {
     <div class="filter-group">
       <label for="drucksachen-filter">Drucksachen:</label>
       <select 
@@ -90,6 +113,7 @@
         <option value="false">Ohne Drucksachen</option>
       </select>
     </div>
+    }
 
     <div class="filter-group">
       <label for="sort-filter">Sortierung:</label>
