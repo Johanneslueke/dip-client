@@ -41,7 +41,14 @@
     <p class="section-description">
       Verteilung der Durchlaufzeiten vom ersten Parlamentsakt bis zur Verkündung
     </p>
-    <app-timeline-chart [data]="timelineData" [height]="450">
+    <app-timeline-chart 
+      [data]="timelineData" 
+      [height]="450"
+      [isDrillDown]="isDrillDown"
+      [breadcrumb]="breadcrumb"
+      (drillDown)="onTimelineDrillDown($event)"
+      (drillUp)="onTimelineDrillUp()"
+      (yearClick)="onYearClick($event)">
     </app-timeline-chart>
     <div class="legend-info">
       <div class="legend-item">
@@ -190,4 +197,22 @@
     [show]="showInitiatorModal"
     [selectedInitiator]="selectedInitiator"
     (close)="onCloseInitiatorModal()"
-  ></app-initiator-vorgaenge-modal></div>
+  ></app-initiator-vorgaenge-modal>
+
+  <app-vorgaenge-modal
+    [show]="showYearModal"
+    [selectedTyp]="selectedYear ? 'Gesetzgebung ' + selectedYear : 'Jahr'"
+    [vorgaengeList]="yearVorgaenge"
+    [loading]="yearVorgaengeLoading"
+    [totalVorgaenge]="yearVorgaengeTotal"
+    [filterSort]="yearVorgaengeSort"
+    [availableWahlperioden]="[]"
+    [availableInitiatives]="[]"
+    [availableSachgebiete]="[]"
+    [availableBeratungsstaende]="[]"
+    [dateRange]="null"
+    (close)="onCloseYearModal()"
+    (loadMore)="onLoadMoreYearVorgaenge()"
+    (sortFilterChange)="onYearVorgaengeSortChange($event)"
+  ></app-vorgaenge-modal>
+</div>

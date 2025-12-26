@@ -2,8 +2,12 @@ import {
   Component,
   ElementRef,
   Input,
+  Output,
+  EventEmitter,
   OnInit,
   OnDestroy,
+  OnChanges,
+  SimpleChanges,
   ViewChild,
   afterNextRender,
 } from "@angular/core";
@@ -17,13 +21,15 @@ import type { EChartsOption } from "echarts";
     <div #chartContainer [style.width.%]="100" [style.height.px]="height"></div>
   `,
 })
-export class BaseChartComponent implements OnInit, OnDestroy {
+export class BaseChartComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild("chartContainer", { static: true })
   chartContainer!: ElementRef<HTMLDivElement>;
 
   @Input() options!: EChartsOption;
   @Input() height: number = 400;
   @Input() theme?: string;
+
+  @Output() chartClick = new EventEmitter<any>();
 
   private chart?: echarts.ECharts;
   private resizeObserver?: ResizeObserver;
@@ -37,11 +43,22 @@ export class BaseChartComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {}
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['options'] && !changes['options'].firstChange && this.chart) {
+      this.chart.setOption(this.options, { notMerge: true });
+    }
+  }
+
   private initChart(): void {
     if (this.chartContainer?.nativeElement) {
       this.chart = echarts.init(this.chartContainer.nativeElement, this.theme);
 
       this.chart.setOption(this.options);
+
+      // Add click event listener
+      this.chart.on('click', (params: any) => {
+        this.chartClick.emit(params);
+      });
 
       // Responsive resizing
       this.resizeObserver = new ResizeObserver(() => {

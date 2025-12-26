@@ -86,6 +86,17 @@ export interface LegislativeStats {
   }>;
 }
 
+export interface YearlyStatsResponse {
+  data: Array<{
+    year: number;
+    total: number;
+    fastTrack: number;
+    normal: number;
+    slow: number;
+  }>;
+  wahlperiode: number | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DipDataService {
   private http = inject(HttpClient);
@@ -111,6 +122,30 @@ export class DipDataService {
 
   getGesetzgebungStats(): Observable<LegislativeStats> {
     return this.http.get<LegislativeStats>('/api/v1/gesetzgebung');
+  }
+
+  getGesetzgebungByYear(wahlperiode?: number): Observable<YearlyStatsResponse> {
+    const params: any = {};
+    if (wahlperiode !== undefined) {
+      params.wahlperiode = wahlperiode;
+    }
+    return this.http.get<YearlyStatsResponse>('/api/v1/gesetzgebung/by-year', { params });
+  }
+
+  getGesetzgebungByYearDetails(year: number, wahlperiode?: number, filters?: {
+    limit?: number;
+    offset?: number;
+    sort?: string;
+  }): Observable<{ data: any[]; total: number; limit: number; offset: number; year: number; wahlperiode: number | null }> {
+    const params: any = { year: year.toString() };
+    if (wahlperiode !== undefined) {
+      params.wahlperiode = wahlperiode.toString();
+    }
+    if (filters?.limit) params.limit = filters.limit.toString();
+    if (filters?.offset) params.offset = filters.offset.toString();
+    if (filters?.sort) params.sort = filters.sort;
+
+    return this.http.get<any>('/api/v1/gesetzgebung/by-year-details', { params });
   }
 
   getAktivitaeten(): Observable<AktivitaetenStats> {
