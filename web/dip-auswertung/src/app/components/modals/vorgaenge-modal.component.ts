@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 
 import { Vorgang } from '../../models/vorgang.model';
 import { Subject, takeUntil } from 'rxjs';
-import { DipDataService } from 'src/app/services/dip-data.service';
 import { ListFiltersComponent } from '../list-filters.component';
 import { VorgangDetailsComponent, VorgangDetails } from '../vorgang-details.component';
 import { GenericModalComponent } from './generic-modal.component';
+import { DipDataService } from '../../services/dip-data.service';
 
 @Component({
     selector: 'app-vorgaenge-modal',
