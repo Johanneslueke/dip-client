@@ -28,6 +28,7 @@ export interface AktivitaetDetails {
         dokumentnummer: string;
         datum: string;
         titel: string;
+        fundstelle_pdf_url: string | null;
         vorgang_id: string;
     }>;
 }
@@ -42,8 +43,16 @@ export interface AktivitaetDetails {
 export class AktivitaetDetailsComponent {
     @Input() details: AktivitaetDetails | null = null;
     @Output() vorgangClick = new EventEmitter<string>();
+    @Output() drucksacheClick = new EventEmitter<string>();
 
     onVorgangClick(vorgangId: string) {
         this.vorgangClick.emit(vorgangId);
+    }
+
+    onDrucksacheClick(event: Event, pdfUrl: string | null) {
+        event.stopPropagation();
+        if (pdfUrl) {
+            this.drucksacheClick.emit(pdfUrl);
+        }
     }
 }

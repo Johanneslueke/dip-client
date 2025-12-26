@@ -1,9 +1,9 @@
 // src/server/routes/api/v1/aktivitaeten/[id].get.ts
-import { defineEventHandler } from "h3";
+import { createError, defineEventHandler } from "h3";
 import { db } from "../../../db/sqlite";
 
 export default defineEventHandler(async (event) => {
-    const id = event.context.params?.id;
+    const id = event.context.params?.['id'];
 
     if (!id) {
         throw createError({
@@ -84,6 +84,7 @@ export default defineEventHandler(async (event) => {
       d.dokumentnummer,
       d.datum,
       d.titel,
+      d.fundstelle_pdf_url,
       dv.vorgang_id
     FROM drucksache d
     JOIN drucksache_vorgangsbezug dv ON d.id = dv.drucksache_id
@@ -102,8 +103,9 @@ export default defineEventHandler(async (event) => {
             dokumentnummer: string;
             datum: string;
             titel: string;
+            fundstelle_pdf_url: string | null;
             vorgang_id: string;
-        }>;
+        }>
 
     return {
         ...aktivitaet,

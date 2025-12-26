@@ -142,12 +142,28 @@
   transform: translateY(-1px);
 }
 
+.drucksache-card.clickable {
+  cursor: pointer;
+}
+
+.drucksache-card.clickable:hover {
+  border-color: #0066cc;
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+  transform: translateY(-1px);
+}
+
 .vorgang-header,
 .drucksache-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.5rem;
+}
+
+.drucksache-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .vorgang-id,
@@ -189,6 +205,11 @@
 .drucksache-vorgang {
   font-weight: 500;
   color: #0066cc;
+}
+
+.pdf-icon {
+  font-size: 1rem;
+  cursor: pointer;
 }
 
 @media (max-width: 768px) {

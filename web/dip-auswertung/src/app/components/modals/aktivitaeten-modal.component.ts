@@ -7,11 +7,12 @@ import { Subject, takeUntil } from 'rxjs';
 import { ListFiltersComponent } from '../list-filters.component';
 import { AktivitaetDetailsComponent, AktivitaetDetails } from '../aktivitaet-details.component';
 import { VorgangDetailsComponent, VorgangDetails } from '../vorgang-details.component';
+import { AktivitaetListItemComponent } from '../aktivitaet-list-item.component';
 
 @Component({
     selector: 'app-aktivitaeten-modal',
     standalone: true,
-    imports: [CommonModule, GenericModalComponent, ListFiltersComponent, AktivitaetDetailsComponent, VorgangDetailsComponent],
+    imports: [CommonModule, GenericModalComponent, ListFiltersComponent, AktivitaetDetailsComponent, VorgangDetailsComponent, AktivitaetListItemComponent],
     templateUrl: './aktivitaeten-modal.component.html',
     styleUrl: './aktivitaeten-modal.component.css',
 })
@@ -133,6 +134,10 @@ export class AktivitaetenModalComponent implements OnDestroy {
                     this.cdr.markForCheck();
                 }
             });
+    }
+
+    onDrucksacheClick(pdfUrl: string) {
+        window.open(pdfUrl, '_blank');
     }
 
     onBackToAktivitaet() {

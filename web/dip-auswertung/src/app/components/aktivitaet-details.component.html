@@ -112,10 +112,21 @@
     <h4>Zugehörige Drucksachen ({{ details.drucksachen.length }})</h4>
     <div class="drucksachen-list">
       @for (drucksache of details.drucksachen; track drucksache.id) {
-      <div class="drucksache-card">
+      <div
+        class="drucksache-card"
+        [class.clickable]="drucksache.fundstelle_pdf_url"
+        (click)="onDrucksacheClick($event, drucksache.fundstelle_pdf_url)"
+      >
         <div class="drucksache-header">
           <span class="drucksache-nr">{{ drucksache.dokumentnummer }}</span>
-          <span class="drucksache-type">{{ drucksache.drucksachetyp }}</span>
+          <div class="drucksache-header-right">
+            <span class="drucksache-type">{{ drucksache.drucksachetyp }}</span>
+            @if (drucksache.fundstelle_pdf_url) {
+            <span class="pdf-icon" title="PDF verfügbar - Klicken zum Öffnen"
+              >📥</span
+            >
+            }
+          </div>
         </div>
         <div class="drucksache-title">{{ drucksache.titel }}</div>
         <div class="drucksache-meta">

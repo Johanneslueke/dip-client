@@ -48,6 +48,7 @@
     <app-aktivitaet-details
       [details]="selectedAktivitaet"
       (vorgangClick)="onVorgangClick($event)"
+      (drucksacheClick)="onDrucksacheClick($event)"
     ></app-aktivitaet-details>
     } @else {
     <app-list-filters
@@ -65,44 +66,25 @@
       (sortChange)="onSortChange($event)"
       (reset)="onResetFilters()"
     ></app-list-filters>
-    } @if (aktivitaetenList.length > 0) {
+
+    @if (aktivitaetenList.length > 0) {
     <div class="aktivitaeten-list">
       @for (akt of aktivitaetenList; track akt.id) {
-      <div class="aktivitaet-item" (click)="onAktivitaetClick(akt.id)">
-        <div class="aktivitaet-header">
-          <span class="aktivitaet-id">{{ akt.id }}</span>
-          <span
-            class="aktivitaet-kategorie badge"
-            [class.control]="akt.kategorie === 'Kontrolle'"
-            [class.legislative]="akt.kategorie === 'Gesetzgebung'"
-            [class.other]="akt.kategorie === 'Sonstige'"
-          >
-            {{ akt.kategorie }}
-          </span>
-        </div>
-        <div class="aktivitaet-title">{{ akt.titel || "Ohne Titel" }}</div>
-        <div class="aktivitaet-art">{{ akt.aktivitaetsart }}</div>
-        <div class="aktivitaet-meta">
-          <span class="aktivitaet-date">{{ akt.datum }}</span>
-          <span class="aktivitaet-wp">WP {{ akt.wahlperiode }}</span>
-        </div>
-      </div>
+      <app-aktivitaet-list-item
+        [aktivitaet]="akt"
+        (itemClick)="onAktivitaetClick($event)"
+      ></app-aktivitaet-list-item>
       }
     </div>
 
     @if (totalAktivitaeten > aktivitaetenList.length) {
-    <button (click)="loadMore()">
-      Mehr laden ({{ aktivitaetenList.length }} von
-      {{ totalAktivitaeten | number }})
+    <button class="load-more-btn" (click)="loadMore()">
+      Mehr laden ({{ aktivitaetenList.length }} von {{ totalAktivitaeten }})
     </button>
-
-    } @else if ( totalAktivitaeten === 0 ) {
-    <p class="no-data">Keine Aktivitäten gefunden</p>
-
+    }
     } @else {
-    <app-aktivitaet-details
-      [details]="selectedAktivitaet"
-    ></app-aktivitaet-details>
-    } }
+    <p class="no-data">Keine Aktivitäten gefunden</p>
+    }
+    }
   </div>
 </app-generic-modal>
