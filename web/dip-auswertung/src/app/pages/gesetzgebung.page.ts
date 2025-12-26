@@ -1,100 +1,83 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Subject, takeUntil } from 'rxjs';
 import { TimelineChartComponent } from '../components/charts/timeline-chart.component';
-import { DipDataService } from '../services/dip-data.service';
-
-interface LegislativeStats {
-  overview: {
-    totalVorgaenge: number;
-    enactedLaws: number;
-    successRate: number;
-    avgDuration: number;
-  };
-  byWahlperiode: Array<{
-    wp: number;
-    total: number;
-    enacted: number;
-    successRate: number;
-    avgDuration: number;
-    fastTrack: number;
-    normal: number;
-    slow: number;
-  }>;
-  speedDistribution: {
-    fastTrack: number;
-    normal: number;
-    slow: number;
-    fastTrackPercent: number;
-    normalPercent: number;
-    slowPercent: number;
-  };
-  topInitiators: Array<{
-    initiator: string;
-    count: number;
-    enacted: number;
-    successRate: number;
-  }>;
-  allInitiators: Array<{
-    initiator: string;
-    count: number;
-    enacted: number;
-    successRate: number;
-  }>;
-}
+import { DipDataService, LegislativeStats } from '../services/dip-data.service';
+import { InitiatorCardComponent } from '../components/initiator-card.component';
+import { InitiatorVorgaengeModalComponent } from '../components/modals/initiator-vorgaenge-modal.component';
 
 @Component({
   selector: 'app-gesetzgebung-page',
   standalone: true,
-  imports: [CommonModule, TimelineChartComponent],
+  imports: [CommonModule, TimelineChartComponent, InitiatorCardComponent, InitiatorVorgaengeModalComponent],
   templateUrl: './gesetzgebung.page.html',
   styleUrl: './gesetzgebung.page.css',
 })
-export default class GesetzgebungPageComponent implements OnInit {
+export default class GesetzgebungPageComponent implements OnInit, OnDestroy {
   private dipService = inject(DipDataService);
   private cdr = inject(ChangeDetectorRef);
+  private destroy$ = new Subject<void>();
 
   stats: LegislativeStats | null = null;
   timelineData: any[] = [];
   loading = true;
   error: string | null = null;
 
+  showInitiatorModal = false;
+  selectedInitiator = '';
+  @ViewChild(InitiatorVorgaengeModalComponent) initiatorModal?: InitiatorVorgaengeModalComponent;
+
   ngOnInit() {
     this.loadData();
   }
 
-  private async loadData() {
-    try {
-      console.log('Loading gesetzgebung data...');
-      this.loading = true;
-      this.error = null;
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-      const response = await fetch('/api/v1/gesetzgebung');
-      console.log('API response status:', response.status);
+  private loadData() {
+    console.log('Loading gesetzgebung data...');
+    this.loading = true;
+    this.error = null;
 
-      if (!response.ok) {
-        throw new Error('Failed to load data');
-      }
-
-      this.stats = await response.json();
-      console.log('Stats loaded:', this.stats);
-
-      if (this.stats) {
-        this.timelineData = this.stats.byWahlperiode.map(item => ({
+    this.dipService.getGesetzgebungStats()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (stats) => {
+          console.log('Stats loaded:', stats);
+          this.stats = stats;
+          this.timelineData = stats.byWahlperiode.map(item => ({
           wp: item.wp,
           fastTrack: item.fastTrack,
           normal: item.normal,
           slow: item.slow,
         }));
-      }
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Error loading data:', err);
+          this.error = 'Fehler beim Laden der Gesetzgebungsdaten.';
+          this.loading = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
 
-      this.loading = false;
-      this.cdr.markForCheck();
-    } catch (err) {
-      console.error('Error loading data:', err);
-      this.error = 'Fehler beim Laden der Gesetzgebungsdaten.';
-      this.loading = false;
-      this.cdr.markForCheck();
-    }
+  onInitiatorClick(initiator: string) {
+    this.selectedInitiator = initiator;
+    this.showInitiatorModal = true;
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      this.initiatorModal?.onOpen(initiator);
+    });
+  }
+
+  onCloseInitiatorModal() {
+    this.showInitiatorModal = false;
+    this.selectedInitiator = '';
+    this.cdr.markForCheck();
   }
 
   getWahlperiodeYears(wp: number): string {

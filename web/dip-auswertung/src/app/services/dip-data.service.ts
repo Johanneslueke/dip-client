@@ -47,6 +47,45 @@ export interface StatisticsResponse {
   }>;
 }
 
+export interface LegislativeStats {
+  overview: {
+    totalVorgaenge: number;
+    enactedLaws: number;
+    successRate: number;
+    avgDuration: number;
+  };
+  byWahlperiode: Array<{
+    wp: number;
+    total: number;
+    enacted: number;
+    successRate: number;
+    avgDuration: number;
+    fastTrack: number;
+    normal: number;
+    slow: number;
+  }>;
+  speedDistribution: {
+    fastTrack: number;
+    normal: number;
+    slow: number;
+    fastTrackPercent: number;
+    normalPercent: number;
+    slowPercent: number;
+  };
+  topInitiators: Array<{
+    initiator: string;
+    count: number;
+    enacted: number;
+    successRate: number;
+  }>;
+  allInitiators: Array<{
+    initiator: string;
+    count: number;
+    enacted: number;
+    successRate: number;
+  }>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DipDataService {
   private http = inject(HttpClient);
@@ -68,6 +107,10 @@ export class DipDataService {
 
   getInsights(): Observable<InsightsResponse> {
     return this.http.get<InsightsResponse>('/api/v1/insights');
+  }
+
+  getGesetzgebungStats(): Observable<LegislativeStats> {
+    return this.http.get<LegislativeStats>('/api/v1/gesetzgebung');
   }
 
   getAktivitaeten(): Observable<AktivitaetenStats> {
@@ -140,6 +183,15 @@ export class DipDataService {
     return this.http.get<any>(`/api/v1/vorgaenge/filters`, {
       params: { typ }
     });
+  }
+
+  getVorgaengeByInitiative(params: any): Observable<{ data: any[]; total: number; limit: number; offset: number }> {
+    const queryParams = new URLSearchParams(
+      Object.entries(params)
+        .filter(([_, v]) => v != null)
+        .reduce((acc, [k, v]) => ({ ...acc, [k]: String(v) }), {})
+    ).toString();
+    return this.http.get<{ data: any[]; total: number; limit: number; offset: number }>(`/api/v1/vorgaenge/by-initiative?${queryParams}`);
   }
 
   // Für Treemap Data

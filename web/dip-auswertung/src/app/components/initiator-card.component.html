@@ -1,0 +1,20 @@
+<div class="initiator-card" (click)="onClick()">
+  <div class="initiator-name">{{ initiator.initiator }}</div>
+  <div class="initiator-stats">
+    <div class="stat-row">
+      <span class="label">Initiativen:</span>
+      <span class="value">{{ initiator.count | number }}</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Verkündet:</span>
+      <span class="value">{{ initiator.enacted | number }}</span>
+    </div>
+    <div class="stat-row">
+      <span class="label">Erfolgsquote:</span>
+      <span class="value">{{ initiator.successRate }}%</span>
+    </div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" [style.width.%]="initiator.successRate"></div>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+<app-generic-modal
+  [show]="show"
+  [title]="modalTitle"
+  [loading]="isModalLoading"
+  (close)="onClose()"
+>
+  @if (showDetails) {
+  <div class="back-header">
+    <button class="back-btn" (click)="onBackToList()">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M19 12H5M12 19l-7-7 7-7" />
+      </svg>
+      Zurück zur Liste
+    </button>
+  </div>
+  }
+
+  <div class="modal-inner-content">
+    @if (showDetails) {
+    <app-vorgang-details
+      [vorgang]="selectedVorgang"
+      [loading]="loadingDetails"
+      (drucksacheClick)="onDrucksacheClick($event)"
+    ></app-vorgang-details>
+    } @else {
+    <app-list-filters
+      [availableWahlperioden]="availableWahlperioden"
+      [filterWahlperiode]="filterWahlperiode"
+      [availableSachgebiete]="availableSachgebiete"
+      [filterSachgebiet]="filterSachgebiet"
+      [availableBeratungsstaende]="availableBeratungsstaende"
+      [filterBeratungsstand]="filterBeratungsstand"
+      [dateRange]="dateRange"
+      [filterDateFrom]="filterDateFrom"
+      [filterDateTo]="filterDateTo"
+      [filterSort]="filterSort"
+      (wahlperiodeChange)="onWahlperiodeChange($event)"
+      (sachgebietChange)="onSachgebietChange($event)"
+      (beratungsstandChange)="onBeratungsstandChange($event)"
+      (dateChange)="onDateChange($event)"
+      (sortChange)="onSortChange($event)"
+      (reset)="onResetFilters()"
+    ></app-list-filters>
+
+    @if (vorgaengeList.length > 0) {
+    <div class="vorgaenge-list">
+      @for (vorgang of vorgaengeList; track vorgang.id) {
+      <div class="vorgang-item" (click)="onVorgangClick(vorgang.id)">
+        <div class="vorgang-header">
+          <span class="vorgang-id">{{ vorgang.id }}</span>
+          <div class="vorgang-badges">
+            <span class="vorgang-type-badge">{{ vorgang.vorgangstyp }}</span>
+            @if (vorgang.drucksachen_count > 0) {
+            <span class="drucksachen-badge">
+              📄 {{ vorgang.drucksachen_count }}
+            </span>
+            }
+          </div>
+        </div>
+        <h4 class="vorgang-title">{{ vorgang.titel || "Ohne Titel" }}</h4>
+        <div class="vorgang-meta">
+          <span class="vorgang-date">{{ vorgang.datum }}</span>
+          <span class="vorgang-wp">WP {{ vorgang.wahlperiode }}</span>
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (totalVorgaenge > vorgaengeList.length) {
+    <button class="load-more-btn" (click)="loadMore()">
+      Mehr laden ({{ vorgaengeList.length }} von {{ totalVorgaenge }})
+    </button>
+    } } @else {
+    <p class="no-data">Keine Vorgänge gefunden</p>
+    } }
+  </div>
+</app-generic-modal>

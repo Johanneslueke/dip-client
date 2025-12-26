@@ -45,7 +45,7 @@
   @if (vorgang.abstract) {
   <div class="details-section">
     <h3 class="details-section-title">Abstract</h3>
-    <p class="detail-text">{{ vorgang.abstract }}</p>
+    <p class="detail-text" [innerHTML]="vorgang.abstract"> </p>
   </div>
   } @if (vorgang.beratungsstand) {
   <div class="details-section">

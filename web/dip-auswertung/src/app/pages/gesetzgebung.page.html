@@ -155,29 +155,10 @@
     </p>
     <div class="initiators-grid">
       @for (initiator of stats.topInitiators; track initiator.initiator) {
-      <div class="initiator-card">
-        <div class="initiator-name">{{ initiator.initiator }}</div>
-        <div class="initiator-stats">
-          <div class="stat-row">
-            <span class="label">Initiativen:</span>
-            <span class="value">{{ initiator.count | number }}</span>
-          </div>
-          <div class="stat-row">
-            <span class="label">Verkündet:</span>
-            <span class="value">{{ initiator.enacted | number }}</span>
-          </div>
-          <div class="stat-row">
-            <span class="label">Erfolgsquote:</span>
-            <span class="value">{{ initiator.successRate }}%</span>
-          </div>
-        </div>
-        <div class="progress-bar">
-          <div
-            class="progress-fill"
-            [style.width.%]="initiator.successRate"
-          ></div>
-        </div>
-      </div>
+      <app-initiator-card
+        [initiator]="initiator"
+        (cardClick)="onInitiatorClick($event)"
+      ></app-initiator-card>
       }
     </div>
   </section>
@@ -188,29 +169,10 @@
     <div class="initiators-grid">
       @for (initiator of stats.allInitiators.slice(5); track
       initiator.initiator) {
-      <div class="initiator-card">
-        <div class="initiator-name">{{ initiator.initiator }}</div>
-        <div class="initiator-stats">
-          <div class="stat-row">
-            <span class="label">Initiativen:</span>
-            <span class="value">{{ initiator.count | number }}</span>
-          </div>
-          <div class="stat-row">
-            <span class="label">Verkündet:</span>
-            <span class="value">{{ initiator.enacted | number }}</span>
-          </div>
-          <div class="stat-row">
-            <span class="label">Erfolgsquote:</span>
-            <span class="value">{{ initiator.successRate }}%</span>
-          </div>
-        </div>
-        <div class="progress-bar">
-          <div
-            class="progress-fill"
-            [style.width.%]="initiator.successRate"
-          ></div>
-        </div>
-      </div>
+      <app-initiator-card
+        [initiator]="initiator"
+        (cardClick)="onInitiatorClick($event)"
+      ></app-initiator-card>
       }
     </div>
   </section>
@@ -224,4 +186,8 @@
     <p>❌ {{ error }}</p>
   </section>
   }
-</div>
+  <app-initiator-vorgaenge-modal
+    [show]="showInitiatorModal"
+    [selectedInitiator]="selectedInitiator"
+    (close)="onCloseInitiatorModal()"
+  ></app-initiator-vorgaenge-modal></div>
