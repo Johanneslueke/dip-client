@@ -28,7 +28,7 @@ import { RouterLink, RouterLinkActive } from "@angular/router";
             Aktivitäten
           </a>
           <a routerLink="/vorgaenge" routerLinkActive="active"> Vorgänge </a>
-          <a routerLink="/about" routerLinkActive="active"> Dokumentation </a>
+          <a routerLink="/dokumentation/index" routerLinkActive="active"> Dokumentation </a>
         </nav>
       </div>
     </header>

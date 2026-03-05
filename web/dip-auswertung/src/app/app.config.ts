@@ -11,6 +11,12 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { provideFileRouter, requestContextInterceptor } from '@analogjs/router';
 import { provideContent, withMarkdownRenderer } from '@analogjs/content';
 import { withShikiHighlighter } from '@analogjs/content/shiki-highlighter';
+import { bundledLanguages, bundledThemes, createHighlighter, getHighlighter } from 'shiki'
+
+const highlighter = await createHighlighter({
+  themes: Object.keys(bundledThemes),
+  langs: Object.keys(bundledLanguages),
+}) 
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,8 +27,11 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([requestContextInterceptor])
     ),
     provideClientHydration(withEventReplay()),
-    provideContent(withMarkdownRenderer({
-      loadMermaid: () => import('mermaid')
-    }), withShikiHighlighter()),
+    provideContent(
+      withMarkdownRenderer({ loadMermaid: () => import('mermaid') }),
+      withShikiHighlighter({
+        theme: 'everforest-light',
+      }),
+    ),
   ],
 };
