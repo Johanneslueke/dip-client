@@ -1,0 +1,138 @@
+<div class="filter-controls">
+  <div class="filter-row">
+    <div class="filter-group">
+      <label for="wp-filter">Wahlperiode:</label>
+      <select 
+        id="wp-filter" 
+        [value]="filterWahlperiode ?? ''" 
+        (change)="onWahlperiodeChange($event)"
+        class="filter-select">
+        <option value="">Alle</option>
+        @for (wp of availableWahlperioden; track wp) {
+          <option [value]="wp">WP {{ wp }}</option>
+        }
+      </select>
+    </div>
+
+    @if (availableInitiatives.length > 0) {
+    <div class="filter-group">
+      <label for="initiative-filter">Initiative:</label>
+      <select 
+        id="initiative-filter" 
+        [value]="filterInitiative ?? ''" 
+        (change)="onInitiativeChange($event)"
+        class="filter-select">
+        <option value="">Alle</option>
+        @for (initiative of availableInitiatives; track initiative) {
+          <option [value]="initiative">{{ initiative }}</option>
+        }
+      </select>
+    </div>
+    }
+
+    @if (availableSachgebiete.length > 0) {
+    <div class="filter-group">
+      <label for="sachgebiet-filter">Sachgebiet:</label>
+      <select 
+        id="sachgebiet-filter" 
+        [value]="filterSachgebiet ?? ''" 
+        (change)="onSachgebietChange($event)"
+        class="filter-select">
+        <option value="">Alle</option>
+        @for (sachgebiet of availableSachgebiete; track sachgebiet) {
+          <option [value]="sachgebiet">{{ sachgebiet }}</option>
+        }
+      </select>
+    </div>
+    }
+
+    @if (availableBeratungsstaende.length > 0) {
+    <div class="filter-group">
+      <label for="beratungsstand-filter">Status:</label>
+      <select 
+        id="beratungsstand-filter" 
+        [value]="filterBeratungsstand ?? ''" 
+        (change)="onBeratungsstandChange($event)"
+        class="filter-select">
+        <option value="">Alle</option>
+        @for (beratungsstand of availableBeratungsstaende; track beratungsstand) {
+          <option [value]="beratungsstand">{{ beratungsstand }}</option>
+        }
+      </select>
+    </div>
+    }
+
+    @if (availableAktivitaetsarten.length > 0) {
+    <div class="filter-group">
+      <label for="aktivitaetsart-filter">Aktivitätsart:</label>
+      <select 
+        id="aktivitaetsart-filter" 
+        [value]="filterAktivitaetsart ?? ''" 
+        (change)="onAktivitaetsartChange($event)"
+        class="filter-select">
+        <option value="">Alle</option>
+        @for (art of availableAktivitaetsarten; track art) {
+          <option [value]="art">{{ art }}</option>
+        }
+      </select>
+    </div>
+    }
+  </div>
+
+  <div class="filter-row">
+    <div class="filter-group">
+      <label for="date-from">Datum von:</label>
+      <input 
+        type="date" 
+        id="date-from" 
+        [value]="filterDateFrom ?? ''"
+        (change)="onDateFromChange($event)"
+        class="filter-input">
+    </div>
+
+    <div class="filter-group">
+      <label for="date-to">Datum bis:</label>
+      <input 
+        type="date" 
+        id="date-to" 
+        [value]="filterDateTo ?? ''"
+        (change)="onDateToChange($event)"
+        class="filter-input">
+    </div>
+
+    @if (filterHasDrucksachen !== undefined) {
+    <div class="filter-group">
+      <label for="drucksachen-filter">Drucksachen:</label>
+      <select 
+        id="drucksachen-filter" 
+        [value]="filterHasDrucksachen ?? ''" 
+        (change)="onDrucksachenChange($event)"
+        class="filter-select">
+        <option value="">Alle</option>
+        <option value="true">Mit Drucksachen</option>
+        <option value="false">Ohne Drucksachen</option>
+      </select>
+    </div>
+    }
+
+    <div class="filter-group">
+      <label for="sort-filter">Sortierung:</label>
+      <select 
+        id="sort-filter" 
+        [value]="filterSort" 
+        (change)="onSortChange($event)"
+        class="filter-select">
+        <option value="datum_desc">Datum (neueste zuerst)</option>
+        <option value="datum_asc">Datum (älteste zuerst)</option>
+        <option value="updated_desc">Aktualisiert (neueste)</option>
+        <option value="updated_asc">Aktualisiert (älteste)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="filter-actions">
+    <button class="reset-filters-btn" (click)="onReset()">
+      Alle Filter zurücksetzen
+    </button>
+  </div>
+</div>

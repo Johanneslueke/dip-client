@@ -1,0 +1,19 @@
+<div class="aktivitaet-item" (click)="onClick()">
+  <div class="aktivitaet-header">
+    <span class="aktivitaet-id">{{ aktivitaet.id }}</span>
+    <span
+      class="aktivitaet-kategorie badge"
+      [class.control]="aktivitaet.kategorie === 'Kontrolle'"
+      [class.legislative]="aktivitaet.kategorie === 'Gesetzgebung'"
+      [class.other]="aktivitaet.kategorie === 'Sonstige'"
+    >
+      {{ aktivitaet.kategorie }}
+    </span>
+  </div>
+  <div class="aktivitaet-title">{{ aktivitaet.titel || "Ohne Titel" }}</div>
+  <div class="aktivitaet-art">{{ aktivitaet.aktivitaetsart }}</div>
+  <div class="aktivitaet-meta">
+    <span class="aktivitaet-date">{{ aktivitaet.datum }}</span>
+    <span class="aktivitaet-wp">WP {{ aktivitaet.wahlperiode }}</span>
+  </div>
+</div>

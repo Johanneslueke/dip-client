@@ -1,0 +1,150 @@
+@if (loading) {
+<div class="loading-inline">
+  <div class="spinner-small"></div>
+  <p>Lade Details...</p>
+</div>
+} @if (!loading && vorgang) {
+<div class="vorgang-details">
+  <div class="details-section">
+    <h3 class="details-section-title">Grundinformationen</h3>
+    <div class="details-grid">
+      <div class="detail-item">
+        <span class="detail-label">ID:</span>
+        <span class="detail-value">{{ vorgang.id }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Wahlperiode:</span>
+        <span class="detail-value">{{ vorgang.wahlperiode }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Vorgangstyp:</span>
+        <span class="detail-value">{{ vorgang.vorgangstyp }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Typ:</span>
+        <span class="detail-value">{{ vorgang.typ }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Datum:</span>
+        <span class="detail-value">{{ vorgang.datum || "–" }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Aktualisiert:</span>
+        <span class="detail-value">{{
+          vorgang.aktualisiert | date : "dd.MM.yyyy HH:mm"
+        }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="details-section">
+    <h3 class="details-section-title">Titel</h3>
+    <p class="detail-text">{{ vorgang.titel }}</p>
+  </div>
+
+  @if (vorgang.abstract) {
+  <div class="details-section">
+    <h3 class="details-section-title">Abstract</h3>
+    <p class="detail-text" [innerHTML]="vorgang.abstract"> </p>
+  </div>
+  } @if (vorgang.beratungsstand) {
+  <div class="details-section">
+    <h3 class="details-section-title">Beratungsstand</h3>
+    <p class="detail-text">{{ vorgang.beratungsstand }}</p>
+  </div>
+  } @if (vorgang.mitteilung) {
+  <div class="details-section">
+    <h3 class="details-section-title">Mitteilung</h3>
+    <p class="detail-text">{{ vorgang.mitteilung }}</p>
+  </div>
+  } @if (vorgang.initiatives && vorgang.initiatives.length > 0) {
+  <div class="details-section">
+    <h3 class="details-section-title">Initiativen</h3>
+    <div class="tag-list">
+      @for (initiative of vorgang.initiatives; track initiative) {
+      <span class="tag tag-initiative">{{ initiative }}</span>
+      }
+    </div>
+  </div>
+  } @if (vorgang.sachgebiete && vorgang.sachgebiete.length > 0) {
+  <div class="details-section">
+    <h3 class="details-section-title">Sachgebiete</h3>
+    <div class="tag-list">
+      @for (sachgebiet of vorgang.sachgebiete; track sachgebiet) {
+      <span class="tag tag-sachgebiet">{{ sachgebiet }}</span>
+      }
+    </div>
+  </div>
+  } @if (vorgang.deskriptoren && vorgang.deskriptoren.length > 0) {
+  <div class="details-section">
+    <h3 class="details-section-title">Deskriptoren</h3>
+    <div class="tag-list">
+      @for (deskriptor of vorgang.deskriptoren; track deskriptor.name) {
+      <span class="tag tag-deskriptor">{{ deskriptor.name }}</span>
+      }
+    </div>
+  </div>
+  } @if (vorgang.drucksachen && vorgang.drucksachen.length > 0) {
+  <div class="details-section">
+    <h3 class="details-section-title">Zugehörige Drucksachen</h3>
+    <div class="drucksachen-list">
+      @for (drucksache of vorgang.drucksachen; track drucksache.id) {
+      <div
+        class="drucksache-item"
+        [class.drucksache-clickable]="drucksache.fundstelle_pdf_url"
+        (click)="onDrucksacheClick($event, drucksache.fundstelle_pdf_url)"
+      >
+        <div class="drucksache-header">
+          <span class="drucksache-nummer">{{ drucksache.dokumentnummer }}</span>
+          <div class="drucksache-header-right">
+            <span class="drucksache-typ">{{ drucksache.drucksachetyp }}</span>
+            @if (drucksache.fundstelle_pdf_url) {
+            <span class="pdf-icon" title="PDF verfügbar - Klicken zum Öffnen"
+              >📥</span
+            >
+            }
+          </div>
+        </div>
+        <h5 class="drucksache-title">{{ drucksache.titel }}</h5>
+        <span class="drucksache-date">{{ drucksache.datum }}</span>
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+  <div class="details-section">
+    <h3 class="details-section-title">Weitere Informationen</h3>
+    <div class="details-grid">
+      @if (vorgang.gesta) {
+      <div class="detail-item">
+        <span class="detail-label">GESTA:</span>
+        <span class="detail-value">{{ vorgang.gesta }}</span>
+      </div>
+      } @if (vorgang.kom) {
+      <div class="detail-item">
+        <span class="detail-label">KOM:</span>
+        <span class="detail-value">{{ vorgang.kom }}</span>
+      </div>
+      } @if (vorgang.ratsdok) {
+      <div class="detail-item">
+        <span class="detail-label">Ratsdok:</span>
+        <span class="detail-value">{{ vorgang.ratsdok }}</span>
+      </div>
+      } @if (vorgang.sek) {
+      <div class="detail-item">
+        <span class="detail-label">SEK:</span>
+        <span class="detail-value">{{ vorgang.sek }}</span>
+      </div>
+      } @if (vorgang.archiv) {
+      <div class="detail-item">
+        <span class="detail-label">Archiv:</span>
+        <span class="detail-value">{{ vorgang.archiv }}</span>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+} @if (!loading && !vorgang) {
+<p class="no-data">Fehler beim Laden der Details</p>
+}

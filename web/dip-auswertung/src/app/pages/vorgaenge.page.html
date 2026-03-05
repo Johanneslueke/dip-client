@@ -1,0 +1,181 @@
+<div class="container">
+  <header class="page-header">
+    <h1>Parlamentarische Vorgänge</h1>
+    <p class="lead">Analyse von über 327.000 Vorgängen (1972-2025)</p>
+  </header>
+
+  @if (stats) {
+  <section class="stats-grid">
+    <div class="stat-card primary">
+      <div class="stat-value">{{ stats.overview.totalVorgaenge | number }}</div>
+      <div class="stat-label">Vorgänge gesamt</div>
+      <div class="stat-meta">Alle Wahlperioden</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-value">{{ stats.overview.totalVorgangstypen }}</div>
+      <div class="stat-label">Vorgangstypen</div>
+      <div class="stat-meta">Verschiedene Typen</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-value">
+        {{ stats.overview.avgPerWahlperiode | number }}
+      </div>
+      <div class="stat-label">Ø pro Wahlperiode</div>
+      <div class="stat-meta">Durchschnitt</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-value">
+        {{ stats.overview.mostCommonCount | number }}
+      </div>
+      <div class="stat-label">Häufigster Typ</div>
+      <div class="stat-meta">{{ stats.overview.mostCommonType }}</div>
+    </div>
+  </section>
+
+    <section class="insights-section">
+    <h2>Top 10 Vorgangstypen</h2>
+    <div class="types-grid">
+      @for (type of stats.topTypes; track type.typ; let idx = $index) {
+      <app-type-card
+        [type]="type"
+        [rank]="idx + 1"
+        [highlight]="idx < 3"
+        (cardClick)="openModal($event)"
+      ></app-type-card>
+      }
+    </div>
+  </section>
+
+  <section class="chart-section">
+    <h2>Vorgangstypen Verteilung</h2>
+    <p class="section-description">
+      Hierarchische Darstellung der Vorgangstypen nach Kategorie
+    </p>
+    @if (treemapData.length > 0) {
+    <app-treemap-chart [data]="treemapData" [height]="500"> </app-treemap-chart>
+    }
+  </section>
+
+  <section class="chart-section">
+    <h2>Entwicklung über Wahlperioden</h2>
+    <p class="section-description">
+      Verteilung der Vorgänge nach Kategorie und Wahlperiode
+    </p>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>WP</th>
+            <th class="num">Gesamt</th>
+            <th class="num">Gesetzgebung</th>
+            <th class="num">Anfragen</th>
+            <th class="num">Anträge</th>
+            <th class="num">Sonstige</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (wp of stats.byWahlperiode; track wp.wp) {
+          <tr>
+            <td><strong>{{ wp.wp }}</strong></td>
+            <td class="num">{{ wp.total | number }}</td>
+            <td class="num">
+              <span class="badge legislative"
+                >{{ wp.gesetzgebung | number }}</span
+              >
+            </td>
+            <td class="num">
+              <span class="badge anfragen">{{ wp.anfragen | number }}</span>
+            </td>
+            <td class="num">
+              <span class="badge antraege">{{ wp.antraege | number }}</span>
+            </td>
+            <td class="num">{{ wp.other | number }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+
+  <section class="analysis-section">
+    <h2>Alle Vorgangstypen</h2>
+    <p class="section-description">
+      Vollständige Aufschlüsselung nach Vorgangstyp und Kategorie
+    </p>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Vorgangstyp</th>
+            <th>Kategorie</th>
+            <th class="num">Anzahl</th>
+            <th class="num">Anteil</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (typ of stats.byVorgangstyp; track typ.typ) {
+          <tr>
+            <td>{{ typ.typ }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.legislative]="typ.category === 'Gesetzgebung'"
+                [class.anfragen]="typ.category === 'Fragen & Anfragen'"
+                [class.antraege]="typ.category === 'Anträge'"
+                [class.other]="typ.category === 'Sonstige'"
+              >
+                {{ typ.category }}
+              </span>
+            </td>
+            <td class="num">{{ typ.count | number }}</td>
+            <td class="num">{{ typ.percentage }}%</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  } @if (loading) {
+  <section class="loading">
+    <div class="spinner"></div>
+    <p>Lade Vorgangsdaten...</p>
+  </section>
+  } @if (error) {
+  <section class="error">
+    <p>❌ {{ error }}</p>
+  </section>
+  }
+
+  <app-vorgaenge-modal
+    [show]="showModal"
+    [selectedTyp]="selectedTyp"
+    [vorgaengeList]="vorgaengeList"
+    [loading]="loadingVorgaenge"
+    [totalVorgaenge]="totalVorgaenge"
+    [availableWahlperioden]="availableWahlperioden"
+    [filterWahlperiode]="filterWahlperiode"
+    [availableInitiatives]="availableInitiatives"
+    [filterInitiative]="filterInitiative"
+    [availableSachgebiete]="availableSachgebiete"
+    [filterSachgebiet]="filterSachgebiet"
+    [availableBeratungsstaende]="availableBeratungsstaende"
+    [filterBeratungsstand]="filterBeratungsstand"
+    [dateRange]="dateRange"
+    [filterDateFrom]="filterDateFrom"
+    [filterDateTo]="filterDateTo"
+    [filterHasDrucksachen]="filterHasDrucksachen"
+    [filterSort]="filterSort"
+    (close)="closeModal()"
+    (loadMore)="loadMoreVorgaenge()"
+    (wahlperiodeFilterChange)="applyWahlperiodeFilter($event)"
+    (initiativeFilterChange)="applyInitiativeFilter($event)"
+    (sachgebietFilterChange)="applySachgebietFilter($event)"
+    (beratungsstandFilterChange)="applyBeratungsstandFilter($event)"
+    (dateFilterChange)="applyDateFilter($event.dateFrom, $event.dateTo)"
+    (drucksachenFilterChange)="applyDrucksachenFilter($event)"
+    (sortFilterChange)="applySortFilter($event)"
+    (resetFilters)="resetFilters()"
+  ></app-vorgaenge-modal>
+</div>

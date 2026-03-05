@@ -1,0 +1,132 @@
+<div class="container">
+  <header class="page-header">
+    <h1>Parlamentarische Aktivitäten</h1>
+    <p class="lead">Analyse von über 1,6 Millionen Aktivitäten (1972-2025)</p>
+  </header>
+
+  @if (stats) {
+  <section class="stats-grid">
+    <div class="stat-card primary">
+      <div class="stat-value">
+        {{ stats.overview.totalAktivitaeten | number }}
+      </div>
+      <div class="stat-label">Aktivitäten gesamt</div>
+      <div class="stat-meta">Alle Wahlperioden</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-value">{{ stats.overview.totalAktivitaetsarten }}</div>
+      <div class="stat-label">Aktivitätsarten</div>
+      <div class="stat-meta">Verschiedene Typen</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-value">
+        {{ stats.overview.avgPerWahlperiode | number }}
+      </div>
+      <div class="stat-label">Ø pro Wahlperiode</div>
+      <div class="stat-meta">Durchschnitt</div>
+    </div>
+    <div class="stat-card control">
+      <div class="stat-value">{{ stats.overview.controlPercentage }}%</div>
+      <div class="stat-label">Kontrolle</div>
+      <div class="stat-meta">Anfragen & Fragen</div>
+    </div>
+  </section>
+
+  <section class="chart-section">
+    <h2>Entwicklung über Wahlperioden</h2>
+    <p class="section-description">Verteilung der Aktivitäten nach Kategorie</p>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>WP</th>
+            <th class="num">Gesamt</th>
+            <th class="num">Kontrolle</th>
+            <th class="num">Gesetzgebung</th>
+            <th class="num">Sonstige</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (wp of stats.byWahlperiode; track wp.wp) {
+          <tr>
+            <td><strong>{{ wp.wp }}</strong></td>
+            <td class="num">{{ wp.total | number }}</td>
+            <td class="num">
+              <span class="badge control">{{ wp.control | number }}</span>
+            </td>
+            <td class="num">
+              <span class="badge legislative"
+                >{{ wp.legislative | number }}</span
+              >
+            </td>
+            <td class="num">{{ wp.other | number }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="insights-section">
+    <h2>Top Kategorien</h2>
+    <div class="categories-grid">
+      @for (cat of stats.topCategories; track cat.category) {
+      <app-category-card
+        [category]="cat"
+        (cardClick)="openCategoryModal($event)"
+      >
+      </app-category-card>
+      }
+    </div>
+  </section>
+
+  <section class="analysis-section">
+    <h2>Alle Aktivitätsarten</h2>
+    <p class="section-description">
+      Detaillierte Aufschlüsselung nach Aktivitätsart
+    </p>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Aktivitätsart</th>
+            <th>Kategorie</th>
+            <th class="num">Anzahl</th>
+            <th class="num">Anteil</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (art of stats.byAktivitaetsart; track art.art) {
+          <tr>
+            <td>{{ art.art }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.control]="art.category === 'Kontrolle'"
+                [class.legislative]="art.category === 'Gesetzgebung'"
+                [class.other]="art.category === 'Sonstige'"
+              >
+                {{ art.category }}
+              </span>
+            </td>
+            <td class="num">{{ art.count | number }}</td>
+            <td class="num">{{ art.percentage }}%</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  } @if (loading) {
+  <section class="loading">
+    <div class="spinner"></div>
+    <p>Lade Aktivitätsdaten...</p>
+  </section>
+  } @if (error) {
+  <section class="error">
+    <p>❌ {{ error }}</p>
+  </section>
+  }
+
+  <app-aktivitaeten-modal></app-aktivitaeten-modal>
+</div>

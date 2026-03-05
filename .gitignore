@@ -46,4 +46,4 @@ tmp/
 temp/
 
 
-*.db
+*.db*

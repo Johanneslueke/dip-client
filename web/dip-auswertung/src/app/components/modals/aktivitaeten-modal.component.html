@@ -1,0 +1,90 @@
+<app-generic-modal
+  [show]="show"
+  [title]="modalTitle"
+  [loading]="isModalLoading"
+  (close)="onClose()"
+>
+  @if (showDetails || showVorgangDetails) {
+  <div class="back-header">
+    @if (showVorgangDetails) {
+    <button class="back-btn" (click)="onBackToAktivitaet()">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M19 12H5M12 19l-7-7 7-7" />
+      </svg>
+      Zurück zur Aktivität
+    </button>
+    } @else {
+    <button class="back-btn" (click)="onBackToList()">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M19 12H5M12 19l-7-7 7-7" />
+      </svg>
+      Zurück zur Liste
+    </button>
+    }
+  </div>
+  }
+
+  <div class="modal-inner-content">
+    @if (showVorgangDetails) {
+    <app-vorgang-details
+      [vorgang]="selectedVorgang"
+      [loading]="loadingVorgangDetails"
+    ></app-vorgang-details>
+    } @else if (showDetails) {
+    <app-aktivitaet-details
+      [details]="selectedAktivitaet"
+      (vorgangClick)="onVorgangClick($event)"
+      (drucksacheClick)="onDrucksacheClick($event)"
+    ></app-aktivitaet-details>
+    } @else {
+    <app-list-filters
+      [availableWahlperioden]="availableWahlperioden"
+      [filterWahlperiode]="filterWahlperiode"
+      [availableAktivitaetsarten]="availableAktivitaetsarten"
+      [filterAktivitaetsart]="filterAktivitaetsart"
+      [dateRange]="dateRange"
+      [filterDateFrom]="filterDateFrom"
+      [filterDateTo]="filterDateTo"
+      [filterSort]="filterSort"
+      (wahlperiodeChange)="onWahlperiodeChange($event)"
+      (aktivitaetsartChange)="onAktivitaetsartChange($event)"
+      (dateChange)="onDateChange($event)"
+      (sortChange)="onSortChange($event)"
+      (reset)="onResetFilters()"
+    ></app-list-filters>
+
+    @if (aktivitaetenList.length > 0) {
+    <div class="aktivitaeten-list">
+      @for (akt of aktivitaetenList; track akt.id) {
+      <app-aktivitaet-list-item
+        [aktivitaet]="akt"
+        (itemClick)="onAktivitaetClick($event)"
+      ></app-aktivitaet-list-item>
+      }
+    </div>
+
+    @if (totalAktivitaeten > aktivitaetenList.length) {
+    <button class="load-more-btn" (click)="loadMore()">
+      Mehr laden ({{ aktivitaetenList.length }} von {{ totalAktivitaeten }})
+    </button>
+    }
+    } @else {
+    <p class="no-data">Keine Aktivitäten gefunden</p>
+    }
+    }
+  </div>
+</app-generic-modal>

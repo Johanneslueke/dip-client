@@ -1,0 +1,218 @@
+<div class="container">
+  <header class="page-header">
+    <h1>Gesetzgebung im Deutschen Bundestag</h1>
+    <p class="lead">
+      Analyse von über 11.000 Gesetzgebungsverfahren (1972-2025)
+    </p>
+  </header>
+
+  @if (stats) {
+  <section class="stats-grid">
+    <div class="stat-card primary">
+      <div class="stat-value">{{ stats.overview.totalVorgaenge | number }}</div>
+      <div class="stat-label">Gesetzgebungsverfahren</div>
+      <div class="stat-meta">Alle Wahlperioden</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-value">{{ stats.overview.enactedLaws | number }}</div>
+      <div class="stat-label">Verkündete Gesetze</div>
+      <div class="stat-meta">
+        {{ stats.overview.successRate }}% Erfolgsquote
+      </div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-value">{{ stats.overview.avgDuration }}</div>
+      <div class="stat-label">Ø Dauer (Tage)</div>
+      <div class="stat-meta">Bis zur Verkündung</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-value">
+        {{ stats.speedDistribution.fastTrackPercent }}%
+      </div>
+      <div class="stat-label">Fast-Track</div>
+      <div class="stat-meta">
+        ≤30 Tage ({{ stats.speedDistribution.fastTrack | number }} Gesetze)
+      </div>
+    </div>
+  </section>
+
+  <section class="chart-section">
+    <h2>Gesetzgebungsgeschwindigkeit über Wahlperioden</h2>
+    <p class="section-description">
+      Verteilung der Durchlaufzeiten vom ersten Parlamentsakt bis zur Verkündung
+    </p>
+    <app-timeline-chart 
+      [data]="timelineData" 
+      [height]="450"
+      [isDrillDown]="isDrillDown"
+      [breadcrumb]="breadcrumb"
+      (drillDown)="onTimelineDrillDown($event)"
+      (drillUp)="onTimelineDrillUp()"
+      (yearClick)="onYearClick($event)">
+    </app-timeline-chart>
+    <div class="legend-info">
+      <div class="legend-item">
+        <span class="legend-color fast"></span>
+        <strong>Fast-Track (≤30 Tage):</strong> Eilverfahren, oft bei Krisen
+        oder Haushaltsbegleitgesetzen
+      </div>
+      <div class="legend-item">
+        <span class="legend-color normal"></span>
+        <strong>Normal (31-180 Tage):</strong> Regulärer Gesetzgebungsprozess
+        mit Beratungen
+      </div>
+      <div class="legend-item">
+        <span class="legend-color slow"></span>
+        <strong>Langwierig (>180 Tage):</strong> Komplexe Materien,
+        Kompromissfindung
+      </div>
+    </div>
+  </section>
+
+  <section class="analysis-section">
+    <h2>Analyse nach Wahlperiode</h2>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>WP</th>
+            <th>Zeitraum</th>
+            <th class="num">Verfahren</th>
+            <th class="num">Verkündet</th>
+            <th class="num">Erfolgsquote</th>
+            <th class="num">Ø Dauer</th>
+            <th class="num">Fast-Track</th>
+            <th class="num">Normal</th>
+            <th class="num">Langwierig</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (wp of stats.byWahlperiode; track wp.wp) {
+          <tr>
+            <td><strong>{{ wp.wp }}</strong></td>
+            <td>{{ getWahlperiodeYears(wp.wp) }}</td>
+            <td class="num">{{ wp.total | number }}</td>
+            <td class="num">{{ wp.enacted | number }}</td>
+            <td class="num">
+              <span
+                class="badge"
+                [class.high]="wp.successRate >= 40"
+                [class.medium]="wp.successRate >= 20 && wp.successRate < 40"
+                [class.low]="wp.successRate < 20"
+              >
+                {{ wp.successRate }}%
+              </span>
+            </td>
+            <td class="num">{{ wp.avgDuration || '-' }}</td>
+            <td class="num">{{ wp.fastTrack | number }}</td>
+            <td class="num">{{ wp.normal | number }}</td>
+            <td class="num">{{ wp.slow | number }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="insights-section">
+    <h2>Erkenntnisse</h2>
+    <div class="insights-grid">
+      <div class="insight-card highlight">
+        <h3>🚀 Schnelle Reaktionsfähigkeit</h3>
+        <p>
+          <strong
+            >{{ stats.speedDistribution.fastTrack | number }} Gesetze ({{
+            stats.speedDistribution.fastTrackPercent }}%)</strong
+          >
+          wurden innerhalb von 30 Tagen verabschiedet. Dies zeigt die hohe
+          Reaktionsfähigkeit des Parlaments in Krisensituationen (z.B. COVID-19
+          Pandemie 2020-2021).
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>📊 Regulärer Prozess dominiert</h3>
+        <p>
+          <strong
+            >{{ stats.speedDistribution.normal | number }} Gesetze ({{
+            stats.speedDistribution.normalPercent }}%)</strong
+          >
+          durchlaufen den regulären Gesetzgebungsprozess von 1-6 Monaten mit
+          ordentlichen Lesungen und Ausschussberatungen.
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>⏱️ Komplexität braucht Zeit</h3>
+        <p>
+          <strong
+            >{{ stats.speedDistribution.slow | number }} Gesetze ({{
+            stats.speedDistribution.slowPercent }}%)</strong
+          >
+          benötigten mehr als 6 Monate. Meist handelt es sich um komplexe
+          Reformvorhaben mit intensiven Kompromissverhandlungen.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  @if (stats.topInitiators.length > 0) {
+  <section class="initiators-section">
+    <h2>Top Initiatoren</h2>
+    <p class="section-description">
+      Akteure mit den meisten Gesetzesinitiativen
+    </p>
+    <div class="initiators-grid">
+      @for (initiator of stats.topInitiators; track initiator.initiator) {
+      <app-initiator-card
+        [initiator]="initiator"
+        (cardClick)="onInitiatorClick($event)"
+      ></app-initiator-card>
+      }
+    </div>
+  </section>
+  } @if (stats.allInitiators.length > 0) {
+  <section class="initiators-section">
+    <h2>Restlichen Initiatoren</h2>
+    <p class="section-description">Verbleibende Akteure</p>
+    <div class="initiators-grid">
+      @for (initiator of stats.allInitiators.slice(5); track
+      initiator.initiator) {
+      <app-initiator-card
+        [initiator]="initiator"
+        (cardClick)="onInitiatorClick($event)"
+      ></app-initiator-card>
+      }
+    </div>
+  </section>
+  } } @if (loading) {
+  <section class="loading">
+    <div class="spinner"></div>
+    <p>Lade Gesetzgebungsdaten...</p>
+  </section>
+  } @if (error) {
+  <section class="error">
+    <p>❌ {{ error }}</p>
+  </section>
+  }
+  <app-initiator-vorgaenge-modal
+    [show]="showInitiatorModal"
+    [selectedInitiator]="selectedInitiator"
+    (close)="onCloseInitiatorModal()"
+  ></app-initiator-vorgaenge-modal>
+
+  <app-vorgaenge-modal
+    [show]="showYearModal"
+    [selectedTyp]="selectedYear ? 'Gesetzgebung ' + selectedYear : 'Jahr'"
+    [vorgaengeList]="yearVorgaenge"
+    [loading]="yearVorgaengeLoading"
+    [totalVorgaenge]="yearVorgaengeTotal"
+    [filterSort]="yearVorgaengeSort"
+    [availableWahlperioden]="[]"
+    [availableInitiatives]="[]"
+    [availableSachgebiete]="[]"
+    [availableBeratungsstaende]="[]"
+    [dateRange]="null"
+    (close)="onCloseYearModal()"
+    (loadMore)="onLoadMoreYearVorgaenge()"
+    (sortFilterChange)="onYearVorgaengeSortChange($event)"
+  ></app-vorgaenge-modal>
+</div>

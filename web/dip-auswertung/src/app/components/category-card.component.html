@@ -1,0 +1,10 @@
+<div class="category-card" (click)="onClick()">
+  <div class="category-header">
+    <h3>{{ category.category }}</h3>
+    <div class="category-percent">{{ category.percentage }}%</div>
+  </div>
+  <div class="category-count">{{ category.count | number }} Aktivitäten</div>
+  <div class="progress-bar">
+    <div class="progress-fill" [style.width.%]="category.percentage"></div>
+  </div>
+</div>
